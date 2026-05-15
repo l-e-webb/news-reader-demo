@@ -1,6 +1,5 @@
 package com.tangledwebgames.newsreaderdemo.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,7 +15,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tangledwebgames.newsreaderdemo.model.SearchResult
 import com.tangledwebgames.newsreaderdemo.ui.theme.NewsReaderDemoTheme
-import com.tangledwebgames.newsreaderdemo.ui.theme.Typography
 
 @Composable
 fun SearchResultItem(item: SearchResult) {
