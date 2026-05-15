@@ -32,14 +32,14 @@ fun SearchScreen(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.weight(1f))
+        Spacer(modifier = Modifier.weight(0.8f))
         Text(text = "News Reader Demo", style = MaterialTheme.typography.titleLarge)
         Image(
             painter = painterResource(R.mipmap.ic_launcher_alt),
             contentDescription = "App logo",
             modifier = Modifier.size(64.dp)
         )
-        Spacer(modifier = Modifier.weight(0.4f))
+        Spacer(modifier = Modifier.weight(0.33f))
         TextField(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp),
             state = searchFieldState,
