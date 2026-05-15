@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tangledwebgames.newsreaderdemo.model.SearchDomain
 import com.tangledwebgames.newsreaderdemo.model.SearchResult
+import com.tangledwebgames.newsreaderdemo.model.SingletonProvider
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.launch
 
@@ -23,6 +24,8 @@ class SearchResultsViewModel: ViewModel() {
 
     val queryText = mutableStateOf("")
 
+    private val domain: SearchDomain = SingletonProvider.searchDomain
+
     fun executeSearch(query: String) {
         queryText.value = "\"$query\""
         state.value = State.InProgress
@@ -31,7 +34,7 @@ class SearchResultsViewModel: ViewModel() {
                 state.value = State.Error
             }
         ) {
-            val results = SearchDomain.getSearchResults(query)
+            val results = domain.getSearchResults(query)
             state.value = if (results.isNotEmpty()) {
                 State.Results(results)
             } else {

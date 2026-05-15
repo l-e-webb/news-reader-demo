@@ -2,7 +2,7 @@ package com.tangledwebgames.newsreaderdemo.model
 
 import kotlinx.coroutines.delay
 
-object SearchDomain {
+class SearchDomain {
 
     suspend fun getSearchResults(query: String): List<SearchResult> {
         // TODO: implement properly. This is a placeholder for testing.
