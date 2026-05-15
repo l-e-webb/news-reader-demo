@@ -8,6 +8,8 @@ class SearchScreenViewModel: ViewModel() {
 
     val searchQuery = TextFieldState("")
 
+    var executeSearch: (String) -> Unit = {}
+
     fun onSearchButtonClick() {
         //TODO
         Log.d("SearchScreen", "Search button clicked with query ${searchQuery.text}")

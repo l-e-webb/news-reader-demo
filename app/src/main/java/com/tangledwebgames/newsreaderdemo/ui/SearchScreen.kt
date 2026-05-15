@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,16 +20,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tangledwebgames.newsreaderdemo.R
-import com.tangledwebgames.newsreaderdemo.ui.viewmodel.SearchScreenViewModel
 
 @Composable
 fun SearchScreen(
-    viewModel: SearchScreenViewModel = viewModel()
+    modifier: Modifier = Modifier,
+    onSearch: (String) -> Unit
 ) {
+    val searchFieldState = rememberTextFieldState("")
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(modifier = Modifier.weight(1f))
@@ -41,13 +42,17 @@ fun SearchScreen(
         Spacer(modifier = Modifier.weight(0.4f))
         TextField(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp),
-            state = viewModel.searchQuery,
+            state = searchFieldState,
             lineLimits = TextFieldLineLimits.SingleLine,
             textStyle = MaterialTheme.typography.bodyLarge
         )
         Spacer(modifier = Modifier.height(16.dp))
         Button(
-            onClick = { viewModel.onSearchButtonClick() },
+            onClick = {
+                if (searchFieldState.text.isNotBlank()) {
+                    onSearch(searchFieldState.text.toString())
+                }
+            },
             modifier = Modifier.width(200.dp)
         ) {
             Text("Search")
