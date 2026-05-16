@@ -1,26 +1,52 @@
 package com.tangledwebgames.newsreaderdemo.model
 
+import java.time.Instant
+
 class SearchDomain {
+
+    companion object {
+        const val NUM_RESULTS: Int = 25
+        const val MAX_SEARCH_AGE: Int = 1 * 60 * 60 * 1000 // 1 hr in milliseconds
+    }
+
+    sealed class SearchResponse {
+        object Error: SearchResponse()
+        data class Success(val results: SearchResults): SearchResponse()
+    }
 
     private val gateway: SearchGateway by lazy {
         SingletonProvider.searchGateway
     }
 
-    suspend fun getSearchResults(query: String): List<SearchResult> {
-        val response = gateway.executeSearch(query)
-        if (response is SearchGateway.Response.Success) {
-            return response.results
+    private val repository: SearchResultRepository by lazy {
+        SingletonProvider.searchResultRepository
+    }
+
+    suspend fun getSearchResults(query: String): SearchResponse {
+        val results: SearchResults = repository.getResults(query)
+            ?.takeIf { !isSearchResultTooOld(it) }
+            ?: fetchNewSearchResults(query)
+            ?: return SearchResponse.Error
+        return SearchResponse.Success(results)
+
+    }
+
+    private suspend fun fetchNewSearchResults(query: String): SearchResults? {
+        val response = gateway.executeSearch(query, NUM_RESULTS)
+        return if (response is SearchGateway.Response.Success) {
+            SearchResults(
+                query = query,
+                searchTimeMillis = Instant.now().toEpochMilli(),
+                resultList = response.results
+            ).also {
+                repository.putResults(it)
+            }
         } else {
-            throw Exception("Error retrieving search results.")
+            null
         }
     }
 
-    private fun getMockSearchResult(id: Int): SearchResult = SearchResult(
-        id = id.toString(),
-        byline = "Jane Doe",
-        headline = "Lorem ipsum cueat est",
-        publicationDateTime = "2026-01-01T12:00:00Z",
-        summary = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc quis lobortis elit, ut vestibulum metus. Proin rutrum varius nunc, a maximus mi tempor nec. Proin sem ipsum, mollis egestas felis interdum, dictum sodales sem.",
-        webUrl = "https://example.com"
-    )
+    private fun isSearchResultTooOld(result: SearchResults): Boolean {
+        return (Instant.now().toEpochMilli() - result.searchTimeMillis) > MAX_SEARCH_AGE
+    }
 }

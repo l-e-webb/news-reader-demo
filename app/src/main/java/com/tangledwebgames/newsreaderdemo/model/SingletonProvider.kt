@@ -19,4 +19,8 @@ object SingletonProvider {
     val searchGateway: SearchGateway by lazy {
         SearchGateway()
     }
+
+    val searchResultRepository: SearchResultRepository by lazy {
+        SimpleSearchResultRepository()
+    }
 }

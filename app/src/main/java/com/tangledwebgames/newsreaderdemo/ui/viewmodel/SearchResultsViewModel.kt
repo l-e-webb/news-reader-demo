@@ -5,7 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tangledwebgames.newsreaderdemo.model.SearchDomain
-import com.tangledwebgames.newsreaderdemo.model.SearchResult
+import com.tangledwebgames.newsreaderdemo.model.SearchResultItem
 import com.tangledwebgames.newsreaderdemo.model.SingletonProvider
 import com.tangledwebgames.newsreaderdemo.util.logTag
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -18,7 +18,7 @@ class SearchResultsViewModel: ViewModel() {
         object Error : State()
         object NoResults: State()
         data class Results(
-            val resultList: List<SearchResult>
+            val resultList: List<SearchResultItem>
         ): State()
     }
 
@@ -43,11 +43,15 @@ class SearchResultsViewModel: ViewModel() {
                 state.value = State.Error
             }
         ) {
-            val results = domain.getSearchResults(query)
-            state.value = if (results.isNotEmpty()) {
-                State.Results(results)
+            val searchResponse: SearchDomain.SearchResponse = domain.getSearchResults(query)
+            state.value = if (searchResponse is SearchDomain.SearchResponse.Success) {
+                if (searchResponse.results.resultList.isNotEmpty()) {
+                    State.Results(searchResponse.results.resultList)
+                } else {
+                    State.NoResults
+                }
             } else {
-                State.NoResults
+                State.Error
             }
         }
     }

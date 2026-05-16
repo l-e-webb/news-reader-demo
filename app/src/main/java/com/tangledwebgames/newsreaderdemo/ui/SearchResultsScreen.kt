@@ -33,7 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tangledwebgames.newsreaderdemo.R
-import com.tangledwebgames.newsreaderdemo.model.SearchResult
+import com.tangledwebgames.newsreaderdemo.model.SearchResultItem
 import com.tangledwebgames.newsreaderdemo.ui.viewmodel.SearchResultsViewModel
 import com.tangledwebgames.newsreaderdemo.util.formatIsoDateTimeString
 
@@ -126,9 +126,9 @@ private fun SearchResultsContents(state: SearchResultsViewModel.State) {
 }
 
 @Composable
-private fun SearchResultItem(item: SearchResult) {
+private fun SearchResultItem(item: SearchResultItem) {
     Column(
-        modifier = Modifier.padding(16.dp)
+        modifier = Modifier.padding(12.dp)
     ) {
         Text(
             text = item.headline,
