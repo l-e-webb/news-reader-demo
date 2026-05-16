@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,6 +35,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tangledwebgames.newsreaderdemo.R
 import com.tangledwebgames.newsreaderdemo.model.SearchResult
 import com.tangledwebgames.newsreaderdemo.ui.viewmodel.SearchResultsViewModel
+import com.tangledwebgames.newsreaderdemo.util.formatIsoDateTimeString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -130,21 +132,24 @@ private fun SearchResultItem(item: SearchResult) {
     ) {
         Text(
             text = item.headline,
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleSmall
         )
+        Spacer(modifier = Modifier.height(2.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            if (item.byline != null) {
-                Text(
-                    text = "By ${item.byline}",
-                    style = MaterialTheme.typography.labelMedium
-                )
-                Spacer(modifier = Modifier.width(16.dp))
-            }
             Text(
-                text = item.publicationDateTime,
+                modifier = Modifier.weight(1f),
+                text = item.byline?.let { "By $it" } ?: "",
+                style = MaterialTheme.typography.labelMedium
+            )
+            Spacer(modifier = Modifier.width(16.dp))
+            Text(
+                text = formatIsoDateTimeString(
+                    dateTimeString = item.publicationDateTime,
+                    pattern = "MMM dd YYYY"
+                ),
                 style = MaterialTheme.typography.labelMedium
             )
         }

@@ -26,7 +26,9 @@ class SearchResultsViewModel: ViewModel() {
 
     val queryText = mutableStateOf("")
 
-    private val domain: SearchDomain = SingletonProvider.searchDomain
+    private val domain: SearchDomain by lazy {
+        SingletonProvider.searchDomain
+    }
 
     fun executeSearch(query: String) {
         queryText.value = "\"$query\""

@@ -2,6 +2,7 @@ package com.tangledwebgames.newsreaderdemo.model
 
 import android.util.Log
 import com.tangledwebgames.newsreaderdemo.BuildConfig
+import com.tangledwebgames.newsreaderdemo.util.htmlToPlainText
 import com.tangledwebgames.newsreaderdemo.util.logTag
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
@@ -43,10 +44,10 @@ class SearchGateway {
         ) {
             fun toSearchResult(): SearchResult = SearchResult(
                 id = id,
-                byline = fields.byline,
-                headline = fields.headline,
+                byline = fields.byline?.htmlToPlainText(),
+                headline = fields.headline.htmlToPlainText(),
                 publicationDateTime = webPublicationDate,
-                summary = fields.trailText,
+                summary = fields.trailText.htmlToPlainText(),
                 webUrl = webUrl
             )
         }
@@ -102,7 +103,6 @@ class SearchGateway {
 
     private fun parseResults(responseBody: String): Response = try {
         json.decodeFromString<ResponseBody>(responseBody)
-            .also { Log.d(logTag(), it.toString())}
             .response
             .results
             .map { it.toSearchResult() }
