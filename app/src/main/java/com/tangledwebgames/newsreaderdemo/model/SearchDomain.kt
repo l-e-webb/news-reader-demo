@@ -1,14 +1,15 @@
 package com.tangledwebgames.newsreaderdemo.model
 
-import kotlinx.coroutines.delay
-
 class SearchDomain {
 
+    private val gateway: SearchGateway = SingletonProvider.searchGateway
+
     suspend fun getSearchResults(query: String): List<SearchResult> {
-        // TODO: implement properly. This is a placeholder for testing.
-        delay(5000)
-        return List(10) { index ->
-            getMockSearchResult(id = index)
+        val response = gateway.executeSearch(query)
+        if (response is SearchGateway.Response.Success) {
+            return response.results
+        } else {
+            throw Exception("Error retrieving search results.")
         }
     }
 

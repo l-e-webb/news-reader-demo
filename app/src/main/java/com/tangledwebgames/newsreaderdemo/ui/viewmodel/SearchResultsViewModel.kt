@@ -1,5 +1,6 @@
 package com.tangledwebgames.newsreaderdemo.ui.viewmodel
 
+import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -30,7 +31,12 @@ class SearchResultsViewModel: ViewModel() {
         queryText.value = "\"$query\""
         state.value = State.InProgress
         viewModelScope.launch(
-            CoroutineExceptionHandler { _, _ ->
+            CoroutineExceptionHandler { _, t ->
+                Log.e(
+                    SearchResultsViewModel::class.simpleName,
+                    "Unable to retrieve search results",
+                    t
+                )
                 state.value = State.Error
             }
         ) {

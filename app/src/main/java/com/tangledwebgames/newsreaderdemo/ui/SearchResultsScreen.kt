@@ -136,11 +136,13 @@ private fun SearchResultItem(item: SearchResult) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
-                text = "By ${item.byline}",
-                style = MaterialTheme.typography.labelMedium
-            )
-            Spacer(modifier = Modifier.width(16.dp))
+            if (item.byline != null) {
+                Text(
+                    text = "By ${item.byline}",
+                    style = MaterialTheme.typography.labelMedium
+                )
+                Spacer(modifier = Modifier.width(16.dp))
+            }
             Text(
                 text = item.publicationDateTime,
                 style = MaterialTheme.typography.labelMedium
