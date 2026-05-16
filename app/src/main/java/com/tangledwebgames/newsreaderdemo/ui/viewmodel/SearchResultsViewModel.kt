@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.tangledwebgames.newsreaderdemo.model.SearchDomain
 import com.tangledwebgames.newsreaderdemo.model.SearchResult
 import com.tangledwebgames.newsreaderdemo.model.SingletonProvider
+import com.tangledwebgames.newsreaderdemo.util.logTag
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.launch
 
@@ -33,7 +34,7 @@ class SearchResultsViewModel: ViewModel() {
         viewModelScope.launch(
             CoroutineExceptionHandler { _, t ->
                 Log.e(
-                    SearchResultsViewModel::class.simpleName,
+                    this@SearchResultsViewModel.logTag(),
                     "Unable to retrieve search results",
                     t
                 )

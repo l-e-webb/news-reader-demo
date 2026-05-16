@@ -2,6 +2,7 @@ package com.tangledwebgames.newsreaderdemo.model
 
 import android.util.Log
 import com.tangledwebgames.newsreaderdemo.BuildConfig
+import com.tangledwebgames.newsreaderdemo.util.logTag
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
@@ -77,17 +78,16 @@ class SearchGateway {
         val httpResponse: HttpResponse = try {
             makeRequest(query)
         } catch (t: Throwable) {
-            Log.e(SearchGateway::class.simpleName, "Error executing HTTP request", t)
+            Log.e(logTag(), "Error executing HTTP request", t)
             return Response.Error
         }
         return if (httpResponse.status.value == 200) {
             parseResults(httpResponse.bodyAsText())
         } else {
             Log.d(
-                SearchGateway::class.simpleName,
+                logTag(),
                 "Failed HTTP request: " + httpResponse.status.description
             )
-            Log.d(SearchGateway::class.simpleName, httpResponse.call.request.url.toString())
             Response.Error
         }
     }
@@ -102,13 +102,13 @@ class SearchGateway {
 
     private fun parseResults(responseBody: String): Response = try {
         json.decodeFromString<ResponseBody>(responseBody)
-            .also { Log.d(SearchGateway::class.simpleName, it.toString())}
+            .also { Log.d(logTag(), it.toString())}
             .response
             .results
             .map { it.toSearchResult() }
             .let { Response.Success(it) }
     } catch (t: Throwable) {
-        Log.e(SearchGateway::class.simpleName, t.message, t)
+        Log.e(logTag(), t.message, t)
         Response.Error
     }
 }
