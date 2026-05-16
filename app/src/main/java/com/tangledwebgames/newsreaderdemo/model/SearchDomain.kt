@@ -2,7 +2,9 @@ package com.tangledwebgames.newsreaderdemo.model
 
 class SearchDomain {
 
-    private val gateway: SearchGateway = SingletonProvider.searchGateway
+    private val gateway: SearchGateway by lazy {
+        SingletonProvider.searchGateway
+    }
 
     suspend fun getSearchResults(query: String): List<SearchResult> {
         val response = gateway.executeSearch(query)

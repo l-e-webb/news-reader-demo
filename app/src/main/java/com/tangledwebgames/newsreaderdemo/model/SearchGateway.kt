@@ -5,17 +5,57 @@ import com.tangledwebgames.newsreaderdemo.BuildConfig
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
-import io.ktor.http.encodeURLQueryComponent
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 
 class SearchGateway {
 
     companion object {
-        private const val SEARCH_URL = "https://content.guardianapis.com/search?show-fields=headline,trailText,byline&q={query}&api-key={key}"
+        private const val SEARCH_URL_BASE = "https://content.guardianapis.com/search"
+        private const val SEARCH_PARAM_FIELDS = "show-fields"
+        private const val SEARCH_PARAM_QUERY = "q"
+        private const val SEARCH_PARAM_KEY = "api-key"
+        private const val SEARCH_ARG_FIELDS = "byline,headline,trailText"
+    }
+
+    @Serializable
+    private data class ResponseBody(
+        val response: Response
+    ) {
+        @Serializable
+        data class Response(
+            val total: Int,
+            val startIndex: Int,
+            val pageSize: Int,
+            val pages: Int,
+            val results: List<ResultItem>
+            // TODO: orderBy
+        )
+
+        @Serializable
+        data class ResultItem(
+            val id: String,
+            val fields: Fields,
+            val webPublicationDate: String,
+            val webTitle: String,
+            val webUrl: String,
+        ) {
+            fun toSearchResult(): SearchResult = SearchResult(
+                id = id,
+                byline = fields.byline,
+                headline = fields.headline,
+                publicationDateTime = webPublicationDate,
+                summary = fields.trailText,
+                webUrl = webUrl
+            )
+        }
+
+        @Serializable
+        data class Fields(
+            val byline: String? = null,
+            val headline: String,
+            val trailText: String
+        )
     }
 
     sealed class Response {
@@ -23,11 +63,19 @@ class SearchGateway {
         data class Success(val results: List<SearchResult>): Response()
     }
 
-    private val httpClient = SingletonProvider.httpClient
+    private val httpClient by lazy {
+        SingletonProvider.httpClient
+    }
+
+    private val json: Json by lazy {
+        Json {
+            ignoreUnknownKeys = true
+        }
+    }
 
     suspend fun executeSearch(query: String): Response {
         val httpResponse: HttpResponse = try {
-            httpClient.get(buildQueryUrl(query))
+            makeRequest(query)
         } catch (t: Throwable) {
             Log.e(SearchGateway::class.simpleName, "Error executing HTTP request", t)
             return Response.Error
@@ -44,32 +92,23 @@ class SearchGateway {
         }
     }
 
-    private fun buildQueryUrl(query: String): String {
-        return SEARCH_URL
-            .replace("{query}", query.encodeURLQueryComponent())
-            .replace("{key}", BuildConfig.API_KEY)
+    private suspend fun makeRequest(query: String): HttpResponse = httpClient.get(SEARCH_URL_BASE) {
+        url {
+            parameters.append(SEARCH_PARAM_FIELDS, SEARCH_ARG_FIELDS)
+            parameters.append(SEARCH_PARAM_QUERY, query)
+            parameters.append(SEARCH_PARAM_KEY, BuildConfig.API_KEY)
+        }
     }
 
     private fun parseResults(responseBody: String): Response = try {
-        Json.parseToJsonElement(responseBody).jsonObject
-            .getValue("response").jsonObject
-            .getValue("results").jsonArray
-            .map { resultJson -> parseResult(resultJson.jsonObject) }
-            .let { resultList -> Response.Success(resultList) }
+        json.decodeFromString<ResponseBody>(responseBody)
+            .also { Log.d(SearchGateway::class.simpleName, it.toString())}
+            .response
+            .results
+            .map { it.toSearchResult() }
+            .let { Response.Success(it) }
     } catch (t: Throwable) {
         Log.e(SearchGateway::class.simpleName, t.message, t)
         Response.Error
-    }
-
-    private fun parseResult(result: JsonObject): SearchResult {
-        val fields = result.getValue("fields").jsonObject
-        return SearchResult(
-            id = result.getValue("id").jsonPrimitive.content,
-            byline = fields["byline"]?.jsonPrimitive?.content,
-            headline = fields.getValue("headline").jsonPrimitive.content,
-            publicationDateTime = result.getValue("webPublicationDate").jsonPrimitive.content,
-            summary = fields.getValue("trailText").jsonPrimitive.content,
-            webUrl = result.getValue("webUrl").jsonPrimitive.content
-        )
     }
 }
