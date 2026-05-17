@@ -1,6 +1,7 @@
 package com.tangledwebgames.newsreaderdemo.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,7 +12,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -29,11 +33,15 @@ fun SearchScreen(
 ) {
     val searchFieldState = rememberTextFieldState("")
     Column(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(modifier = Modifier.weight(0.8f))
-        Text(text = "News Reader Demo", style = MaterialTheme.typography.titleLarge)
+        Text(
+            text = "News Reader Demo",
+            color = MaterialTheme.colorScheme.onBackground,
+            style = MaterialTheme.typography.titleLarge)
         Image(
             painter = painterResource(R.mipmap.ic_launcher_alt),
             contentDescription = "App logo",
@@ -41,8 +49,14 @@ fun SearchScreen(
         )
         Spacer(modifier = Modifier.weight(0.33f))
         TextField(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp),
             state = searchFieldState,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp),
+            leadingIcon = {
+                Icon(
+                    Icons.Filled.Search,
+                    contentDescription = "Search icon"
+                )
+            },
             lineLimits = TextFieldLineLimits.SingleLine,
             textStyle = MaterialTheme.typography.bodyLarge
         )

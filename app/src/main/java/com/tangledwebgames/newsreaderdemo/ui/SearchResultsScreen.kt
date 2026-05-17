@@ -1,12 +1,13 @@
 package com.tangledwebgames.newsreaderdemo.ui
 
 import android.content.Intent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -14,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -73,8 +76,9 @@ fun SearchResultsScreen(
         topBar = {
             TopAppBar(
                 colors = topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.primary
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 title = {
                     Text(
@@ -93,15 +97,21 @@ fun SearchResultsScreen(
             )
         }
     ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding)) {
-            Text(
-                modifier = Modifier.padding(8.dp),
-                text = queryText,
-                style = MaterialTheme.typography.bodyLarge
-            )
+        Column(
+            modifier = Modifier.padding(innerPadding)
+                .background(MaterialTheme.colorScheme.background)
+        ) {
+            Box(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLowest)) {
+                Text(
+                    modifier = Modifier.padding(8.dp),
+                    text = queryText,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
             HorizontalDivider()
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
                 contentAlignment = Alignment.Center
             ) {
                 SearchResultsContents(
@@ -136,24 +146,18 @@ private fun SearchResultsContents(
             )
         }
         SearchResultsViewModel.State.Error -> {
-            Text(
-                modifier = Modifier.width(250.dp),
-                text = "An unknown error occurred. Try again later.",
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyLarge
-            )
+            ErrorDisplay()
         }
         SearchResultsViewModel.State.NoResults -> {
             Text(
                 modifier = Modifier.width(250.dp),
                 text = "No results found. Try a different search term.",
+                color = MaterialTheme.colorScheme.onBackground,
                 style = MaterialTheme.typography.bodyLarge
             )
         }
         is SearchResultsViewModel.State.Results -> {
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
                 items(state.resultList) {
                     SearchResultListItem(it, onResultItemClicked)
                 }
@@ -171,6 +175,7 @@ private fun SearchResultListItem(
         headlineContent = {
             Text(
                 text = item.headline,
+                color = MaterialTheme.colorScheme.onBackground,
                 style = MaterialTheme.typography.titleSmall
             )
         },
@@ -182,6 +187,7 @@ private fun SearchResultListItem(
                 item.byline?.let { byline ->
                     Text(
                         text = byline,
+                        color = MaterialTheme.colorScheme.onBackground,
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
@@ -190,11 +196,34 @@ private fun SearchResultListItem(
                         dateTimeString = item.publicationDateTime,
                         pattern = "MMM dd"
                     ),
+                    color = MaterialTheme.colorScheme.onBackground,
                     style = MaterialTheme.typography.labelMedium
                 )
             }
         }
     )
+}
+
+@Composable
+private fun ErrorDisplay() {
+    Column(
+        modifier = Modifier.width(275.dp).background(MaterialTheme.colorScheme.errorContainer),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(modifier = Modifier.height(16.dp))
+        Icon(
+            Icons.Filled.Info,
+            contentDescription = "Info icon",
+            tint = MaterialTheme.colorScheme.onErrorContainer,
+        )
+        Text(
+            modifier = Modifier.padding(16.dp),
+            text = "An unknown error occurred. Try again later.",
+            color = MaterialTheme.colorScheme.onErrorContainer,
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodyLarge
+        )
+    }
 }
 
 @Composable
@@ -244,6 +273,9 @@ private fun DetailDialogue(
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
-        }
+        },
+        containerColor = MaterialTheme.colorScheme.surfaceBright,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
+        textContentColor = MaterialTheme.colorScheme.onSurface
     )
 }
