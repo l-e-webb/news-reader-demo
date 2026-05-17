@@ -9,6 +9,8 @@ import com.tangledwebgames.newsreaderdemo.model.SearchResultItem
 import com.tangledwebgames.newsreaderdemo.model.SingletonProvider
 import com.tangledwebgames.newsreaderdemo.util.logTag
 import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 
 class SearchResultsViewModel: ViewModel() {
@@ -25,6 +27,11 @@ class SearchResultsViewModel: ViewModel() {
     val state = mutableStateOf<State>(State.InProgress)
 
     val queryText = mutableStateOf("")
+
+    val detailDialogueItem = mutableStateOf<SearchResultItem?>(null)
+
+    private val _openArticleEventFlow = MutableSharedFlow<String>()
+    val openArticleEvent: SharedFlow<String> = _openArticleEventFlow
 
     private val domain: SearchDomain by lazy {
         SingletonProvider.searchDomain
@@ -54,5 +61,19 @@ class SearchResultsViewModel: ViewModel() {
                 State.Error
             }
         }
+    }
+
+    fun onResultItemClicked(item: SearchResultItem) {
+        detailDialogueItem.value = item
+    }
+
+    fun onReadFullArticleButtonClicked(item: SearchResultItem) {
+        viewModelScope.launch {
+            _openArticleEventFlow.emit(item.webUrl)
+        }
+    }
+
+    fun onDetailDialogueCancelButtonClicked() {
+        detailDialogueItem.value = null
     }
 }

@@ -1,12 +1,12 @@
 package com.tangledwebgames.newsreaderdemo.ui
 
+import android.content.Intent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -14,23 +14,29 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tangledwebgames.newsreaderdemo.R
 import com.tangledwebgames.newsreaderdemo.model.SearchResultItem
@@ -44,8 +50,23 @@ fun SearchResultsScreen(
     viewModel: SearchResultsViewModel = viewModel(),
     navigateBack: () -> Unit
 ) {
+    val ctx = LocalContext.current
+
     val state by remember { viewModel.state }
     val queryText by remember { viewModel.queryText }
+    val detailDialogueItem by remember { viewModel.detailDialogueItem }
+
+    LaunchedEffect(viewModel.openArticleEvent) {
+        viewModel.openArticleEvent.collect { urlString ->
+            ctx.startActivity(
+                Intent(
+                    Intent.ACTION_VIEW,
+                    urlString.toUri()
+                )
+            )
+        }
+    }
+
     viewModel.executeSearch(searchQuery)
 
     Scaffold(
@@ -83,14 +104,30 @@ fun SearchResultsScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                SearchResultsContents(state)
+                SearchResultsContents(
+                    state = state,
+                    onResultItemClicked = { resultItem ->
+                        viewModel.onResultItemClicked(resultItem)
+                    }
+                )
             }
         }
+    }
+
+    detailDialogueItem?.let { item ->
+        DetailDialogue(
+            item = item,
+            onDismiss = { viewModel.onDetailDialogueCancelButtonClicked() },
+            onReadFullArticle = { viewModel.onReadFullArticleButtonClicked(it) }
+        )
     }
 }
 
 @Composable
-private fun SearchResultsContents(state: SearchResultsViewModel.State) {
+private fun SearchResultsContents(
+    state: SearchResultsViewModel.State,
+    onResultItemClicked: (SearchResultItem) -> Unit
+) {
     when (state) {
         SearchResultsViewModel.State.InProgress -> {
             CircularProgressIndicator(
@@ -115,10 +152,10 @@ private fun SearchResultsContents(state: SearchResultsViewModel.State) {
         }
         is SearchResultsViewModel.State.Results -> {
             LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 items(state.resultList) {
-                    SearchResultItem(it)
+                    SearchResultListItem(it, onResultItemClicked)
                 }
             }
         }
@@ -126,36 +163,87 @@ private fun SearchResultsContents(state: SearchResultsViewModel.State) {
 }
 
 @Composable
-private fun SearchResultItem(item: SearchResultItem) {
-    Column(
-        modifier = Modifier.padding(12.dp)
-    ) {
-        Text(
-            text = item.headline,
-            style = MaterialTheme.typography.titleSmall
-        )
-        Spacer(modifier = Modifier.height(2.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
+private fun SearchResultListItem(
+    item: SearchResultItem,
+    onClick: (SearchResultItem) -> Unit
+) {
+    ListItem(
+        headlineContent = {
             Text(
-                modifier = Modifier.weight(1f),
-                text = item.byline?.let { "By $it" } ?: "",
-                style = MaterialTheme.typography.labelMedium
+                text = item.headline,
+                style = MaterialTheme.typography.titleSmall
             )
-            Spacer(modifier = Modifier.width(16.dp))
-            Text(
-                text = formatIsoDateTimeString(
-                    dateTimeString = item.publicationDateTime,
-                    pattern = "MMM dd YYYY"
-                ),
-                style = MaterialTheme.typography.labelMedium
-            )
+        },
+        modifier = Modifier.clickable {
+            onClick(item)
+        },
+        supportingContent = {
+            Column {
+                item.byline?.let { byline ->
+                    Text(
+                        text = byline,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+                Text(
+                    text = formatIsoDateTimeString(
+                        dateTimeString = item.publicationDateTime,
+                        pattern = "MMM dd"
+                    ),
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
         }
-        Text(
-            text = item.summary,
-            style = MaterialTheme.typography.bodyMedium
-        )
-    }
+    )
+}
+
+@Composable
+private fun DetailDialogue(
+    item: SearchResultItem,
+    modifier: Modifier = Modifier,
+    onDismiss: () -> Unit = {},
+    onReadFullArticle: (SearchResultItem) -> Unit = {}
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            Button(onClick = { onReadFullArticle(item) }) {
+                Text("Read full article")
+            }
+        },
+        modifier = modifier,
+        dismissButton = {
+            Button(onClick = onDismiss) {
+                Text("Close")
+            }
+        },
+        title = {
+            Text(
+                text = item.headline,
+                style = MaterialTheme.typography.titleSmall
+            )
+        },
+        text = {
+            Column {
+                item.byline?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+                Text(
+                    text = formatIsoDateTimeString(
+                        dateTimeString = item.publicationDateTime,
+                        pattern = "MMM dd, yyyy"
+                    ),
+                    style = MaterialTheme.typography.labelMedium
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = item.summary,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+    )
 }
